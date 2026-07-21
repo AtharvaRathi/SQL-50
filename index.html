@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL 50 — PostgreSQL Cheat Sheet & Study Guide</title>
+    <meta name="description" content="Interactive PostgreSQL cheat sheet for LeetCode SQL 50 study plan. Quick reference, concept cards, problem tracker, and searchable syntax guide.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ═══════════════ NAVBAR ═══════════════ -->
+    <nav id="navbar">
+        <div class="nav-brand">
+            <span class="nav-icon">⚡</span>
+            <span class="nav-title">SQL 50</span>
+            <span class="nav-badge">PostgreSQL</span>
+        </div>
+        <div class="nav-links">
+            <a href="#hero" class="nav-link active" data-section="hero">Home</a>
+            <a href="#execution-order" class="nav-link" data-section="execution-order">Execution</a>
+            <a href="#concepts" class="nav-link" data-section="concepts">Concepts</a>
+            <a href="#patterns" class="nav-link" data-section="patterns">Patterns</a>
+            <a href="#problems" class="nav-link" data-section="problems">Problems</a>
+            <a href="#quick-ref" class="nav-link" data-section="quick-ref">Quick Ref</a>
+        </div>
+        <div class="nav-search">
+            <input type="text" id="global-search" placeholder="Search anything... (⌘K)" autocomplete="off">
+            <div id="search-results" class="search-dropdown hidden"></div>
+        </div>
+        <button id="theme-toggle" title="Toggle theme">
+            <span class="theme-icon">🌙</span>
+        </button>
+    </nav>
+
+    <!-- ═══════════════ HERO ═══════════════ -->
+    <section id="hero">
+        <div class="hero-bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+        </div>
+        <div class="hero-content">
+            <h1>Master <span class="gradient-text">SQL 50</span></h1>
+            <p class="hero-subtitle">The ultimate interactive PostgreSQL cheat sheet for LeetCode's SQL 50 study plan. Learn, revise, and conquer — all in one place.</p>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <span class="stat-num" id="stat-total">50</span>
+                    <span class="stat-label">Problems</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num" id="stat-solved">0</span>
+                    <span class="stat-label">Solved</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num">7</span>
+                    <span class="stat-label">Categories</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num" id="stat-progress">0%</span>
+                    <span class="stat-label">Progress</span>
+                </div>
+            </div>
+            <div class="hero-cta">
+                <a href="#execution-order" class="btn btn-primary">Start Learning →</a>
+                <a href="#problems" class="btn btn-secondary">Problem Tracker</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ SQL EXECUTION ORDER ═══════════════ -->
+    <section id="execution-order">
+        <div class="section-header">
+            <span class="section-badge">FOUNDATION</span>
+            <h2>SQL Execution Order</h2>
+            <p>SQL doesn't execute top-to-bottom. Understanding the logical processing order is the #1 key to mastering SQL.</p>
+        </div>
+        <div class="execution-pipeline">
+            <div class="pipeline-step" data-step="1">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <h3>FROM / JOIN</h3>
+                    <p>Tables are identified & joined first. This determines the working dataset.</p>
+                    <code>FROM employees e JOIN departments d ON e.dept_id = d.id</code>
+                </div>
+            </div>
+            <div class="pipeline-connector">▼</div>
+            <div class="pipeline-step" data-step="2">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <h3>WHERE</h3>
+                    <p>Rows are filtered BEFORE grouping. Cannot use aliases or aggregate functions here.</p>
+                    <code>WHERE e.salary > 50000</code>
+                </div>
+            </div>
+            <div class="pipeline-connector">▼</div>
+            <div class="pipeline-step" data-step="3">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <h3>GROUP BY</h3>
+                    <p>Remaining rows are grouped. Every non-aggregated column in SELECT must appear here.</p>
+                    <code>GROUP BY d.name</code>
+                </div>
+            </div>
+            <div class="pipeline-connector">▼</div>
+            <div class="pipeline-step" data-step="4">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <h3>HAVING</h3>
+                    <p>Groups are filtered AFTER grouping. This is WHERE for groups — can use aggregates.</p>
+                    <code>HAVING COUNT(*) >= 5</code>
+                </div>
+            </div>
+            <div class="pipeline-connector">▼</div>
+            <div class="pipeline-step" data-step="5">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <h3>SELECT</h3>
+                    <p>Columns are selected & computed. Aliases are created here (not available in WHERE/GROUP BY).</p>
+                    <code>SELECT d.name, COUNT(*) AS emp_count, AVG(e.salary) AS avg_sal</code>
+                </div>
+            </div>
+            <div class="pipeline-connector">▼</div>
+            <div class="pipeline-step" data-step="6">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                    <h3>DISTINCT</h3>
+                    <p>Duplicate rows are removed after SELECT computes values.</p>
+                    <code>SELECT DISTINCT department</code>
+                </div>
+            </div>
+            <div class="pipeline-connector">▼</div>
+            <div class="pipeline-step" data-step="7">
+                <div class="step-number">7</div>
+                <div class="step-content">
+                    <h3>ORDER BY</h3>
+                    <p>Results are sorted. CAN use aliases since SELECT has already run.</p>
+                    <code>ORDER BY avg_sal DESC</code>
+                </div>
+            </div>
+            <div class="pipeline-connector">▼</div>
+            <div class="pipeline-step" data-step="8">
+                <div class="step-number">8</div>
+                <div class="step-content">
+                    <h3>LIMIT / OFFSET</h3>
+                    <p>Final row count is trimmed. Always the very last step.</p>
+                    <code>LIMIT 10 OFFSET 20</code>
+                </div>
+            </div>
+        </div>
+        <div class="pro-tip">
+            <span class="tip-icon">💡</span>
+            <div>
+                <strong>Pro Tip:</strong> This order explains why you can't use a SELECT alias in WHERE — the alias doesn't exist yet! But you CAN use it in ORDER BY because SELECT runs first. In PostgreSQL, you can use a subquery or CTE to work around this.
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ CONCEPTS SECTION ═══════════════ -->
+    <section id="concepts">
+        <div class="section-header">
+            <span class="section-badge">CORE KNOWLEDGE</span>
+            <h2>Concept Cards</h2>
+            <p>Every SQL concept you need for SQL 50, explained with PostgreSQL syntax and examples.</p>
+        </div>
+
+        <!-- Category filter tabs -->
+        <div class="concept-filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="select">SELECT & Filter</button>
+            <button class="filter-btn" data-filter="joins">Joins</button>
+            <button class="filter-btn" data-filter="aggregates">Aggregates</button>
+            <button class="filter-btn" data-filter="sorting">Sorting & Grouping</button>
+            <button class="filter-btn" data-filter="advanced">Advanced Select</button>
+            <button class="filter-btn" data-filter="subqueries">Subqueries & CTEs</button>
+            <button class="filter-btn" data-filter="strings">Strings & Regex</button>
+            <button class="filter-btn" data-filter="window">Window Functions</button>
+            <button class="filter-btn" data-filter="datetime">Date & Time</button>
+            <button class="filter-btn" data-filter="nulls">NULLs</button>
+        </div>
+
+        <div class="concepts-grid" id="concepts-grid">
+            <!-- Cards will be injected by JS -->
+        </div>
+    </section>
+
+    <!-- ═══════════════ PATTERNS SECTION ═══════════════ -->
+    <section id="patterns">
+        <div class="section-header">
+            <span class="section-badge">PROBLEM SOLVING</span>
+            <h2>SQL Patterns & Tricks</h2>
+            <p>Recognize these patterns and you can solve any SQL 50 problem. Each pattern maps to multiple problems.</p>
+        </div>
+        <div class="patterns-grid" id="patterns-grid">
+            <!-- Injected by JS -->
+        </div>
+    </section>
+
+    <!-- ═══════════════ PROBLEM TRACKER ═══════════════ -->
+    <section id="problems">
+        <div class="section-header">
+            <span class="section-badge">TRACKER</span>
+            <h2>Problem Tracker</h2>
+            <p>Track your progress across all 50 problems. Click a problem to see hints and the key concepts needed.</p>
+        </div>
+        <div class="tracker-controls">
+            <div class="tracker-filters">
+                <button class="tracker-filter active" data-track-filter="all">All (50)</button>
+                <button class="tracker-filter" data-track-filter="unsolved">Unsolved</button>
+                <button class="tracker-filter" data-track-filter="solved">Solved</button>
+            </div>
+            <div class="tracker-progress-bar">
+                <div class="tracker-fill" id="tracker-fill"></div>
+                <span class="tracker-percent" id="tracker-percent">0/50</span>
+            </div>
+        </div>
+        <div class="problems-container" id="problems-container">
+            <!-- Injected by JS -->
+        </div>
+    </section>
+
+    <!-- ═══════════════ QUICK REFERENCE ═══════════════ -->
+    <section id="quick-ref">
+        <div class="section-header">
+            <span class="section-badge">QUICK REFERENCE</span>
+            <h2>PostgreSQL Quick Reference</h2>
+            <p>Copy-paste ready snippets for the most common operations. Click any snippet to copy.</p>
+        </div>
+        <div class="quickref-grid" id="quickref-grid">
+            <!-- Injected by JS -->
+        </div>
+    </section>
+
+    <!-- ═══════════════ MODAL ═══════════════ -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal">
+            <button class="modal-close" id="modal-close">✕</button>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ BACK TO TOP ═══════════════ -->
+    <button id="back-to-top" class="back-to-top hidden" title="Back to top">↑</button>
+
+    <!-- ═══════════════ TOAST ═══════════════ -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="viz.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
